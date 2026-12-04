@@ -11,8 +11,8 @@ use crate::stats;
 
 pub struct DirScanPool {
     source: PathBuf,
-    queue_send: Sender<(PathBuf, bool)>,
-    queue_recv: Receiver<(PathBuf, bool)>,
+    queue_send: Sender<PathBuf>,
+    queue_recv: Receiver<PathBuf>,
     enqueued: Arc<AtomicUsize>,
     threads: Mutex<Vec<(JoinHandle<()>, Arc<AtomicBool>)>>,
 }
@@ -58,7 +58,7 @@ impl DirScanPool {
     pub fn add(&self, path: PathBuf) {
         debug!("scanner add {:?}", path);
         self.enqueued.fetch_add(1, Ordering::Relaxed);
-        self.queue_send.send((path, true)).unwrap();
+        self.queue_send.send(path).unwrap();
     }
 
     pub fn join(&self) {
@@ -130,7 +130,7 @@ fn dir_scan_thread(
     };
 
     loop {
-        let (path, check_target) = match pool.queue_recv.recv_timeout(Duration::from_secs(5)) {
+        let path = match pool.queue_recv.recv_timeout(Duration::from_secs(5)) {
             Ok(p) => p,
             Err(_) => {
                 // Check if we should stop
@@ -142,7 +142,7 @@ fn dir_scan_thread(
             }
         };
 
-        debug!("Scanning {:?}, check_target={}", path, check_target);
+        debug!("Scanning {:?}", path);
         dir_scan(path, &mut scanned_entries);
         listed_directories += 1;
         if listed_directories == 1000 {
