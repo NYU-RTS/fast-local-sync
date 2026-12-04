@@ -12,7 +12,6 @@ use crate::stats;
 
 pub struct FileCopyPool {
     source: PathBuf,
-    target: PathBuf,
     queue_send: Sender<PathBuf>,
     queue_recv: Receiver<PathBuf>,
     enqueued: Arc<AtomicUsize>,
@@ -22,7 +21,6 @@ pub struct FileCopyPool {
 impl FileCopyPool {
     pub fn new(
         source: &Path,
-        target: &Path,
         num_threads: usize,
         queue_size: usize,
     ) -> Arc<FileCopyPool> {
@@ -32,7 +30,6 @@ impl FileCopyPool {
 
         let pool = Arc::new(FileCopyPool {
             source: source.to_owned(),
-            target: target.to_owned(),
             queue_send: send,
             queue_recv: recv,
             enqueued,
@@ -104,11 +101,10 @@ fn file_copy_thread(
         };
 
         let source_path = pool.source.join(&path);
-        let target_path = pool.target.join(&path);
 
-        debug!("copy {:?} -> {:?}", source_path, target_path);
+        debug!("copy {:?}", source_path);
 
-        match copy_file(&source_path, &target_path) {
+        match copy_file(&source_path) {
             Err(e) => {
                 error!("Error copying file {:?}: {}", source_path, e);
                 stats::add_errors(1);

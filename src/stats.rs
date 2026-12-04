@@ -84,16 +84,6 @@ pub fn add_scanned_entries(count: usize) {
     SCANNED_ENTRIES.inc_by(count as u64);
 }
 
-pub fn add_skipped(count: usize, bytes: u64) {
-    #[cfg(feature = "metrics")]
-    {
-        SKIPPED_ENTRIES.inc_by(count as u64);
-        if bytes != 0 {
-            SKIPPED_BYTES.inc_by(bytes);
-        }
-    }
-}
-
 pub fn add_queued_copy_entries(count: usize) {
     #[cfg(feature = "metrics")]
     QUEUED_COPY_ENTRIES.add(count as i64);
@@ -110,16 +100,6 @@ pub fn add_copied(count: usize, bytes: u64) {
         COPIED_ENTRIES.inc_by(count as u64);
         if bytes != 0 {
             COPIED_BYTES.inc_by(bytes);
-        }
-    }
-}
-
-pub fn add_removed(count: usize, bytes: u64) {
-    #[cfg(feature = "metrics")]
-    {
-        REMOVED_ENTRIES.inc_by(count as u64);
-        if bytes != 0 {
-            REMOVED_BYTES.inc_by(bytes);
         }
     }
 }
